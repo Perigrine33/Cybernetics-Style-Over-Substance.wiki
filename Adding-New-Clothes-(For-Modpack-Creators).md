@@ -1,5 +1,3 @@
-(WIP: Not yet released)
-
 Style Over Substance lets you create custom clothing for Minecraft 1.21.1. A datapack recipe gives the garment its name, Curios slot, and optional bonuses. A resource pack supplies its worn textures and inventory icon. Each garment uses the existing `styleoversubstance:custom_clothing` item with its own item components.
 
 ## 1. Set up the folders
