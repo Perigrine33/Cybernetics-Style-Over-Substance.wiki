@@ -1,4 +1,4 @@
-Style Over Substance lets you create custom clothing for Minecraft 1.21.1. A datapack recipe gives the garment its name, Curios slot, and optional bonuses. A resource pack supplies its worn textures and inventory icon. Each garment uses the existing `styleoversubstance:custom_clothing` item with its own item components.
+Style Over Substance lets you create custom clothing for Minecraft 1.21.1. A datapack recipe gives the garment its name, Curios slot, mod slot capacity, and optional bonuses. A resource pack supplies its worn textures and inventory icon. Each garment uses the existing `styleoversubstance:custom_clothing` item with its own item components.
 
 ## 1. Set up the folders
 
@@ -42,7 +42,7 @@ Save this as `pack.mcmeta` in the resource pack folder.
 }
 ```
 
-## 2. Define a garment
+## 2. Define a garment and its crafting recipe
 
 Save this recipe as `data/example_project/recipe/reinforced_jacket.json`. Its recipe ID is `example_project:reinforced_jacket`.
 
@@ -53,8 +53,11 @@ Save this recipe as `data/example_project/recipe/reinforced_jacket.json`. Its re
     "F": { "item": "styleoversubstance:basic_fabric" }
   },
   "pattern": [
-    "FF",
-    "FF"
+    " FFF ",
+    "FFFFF",
+    "FFFFF",
+    " F F ",
+    "     "
   ],
   "result": {
     "id": "styleoversubstance:custom_clothing",
@@ -64,6 +67,7 @@ Save this recipe as `data/example_project/recipe/reinforced_jacket.json`. Its re
       "minecraft:custom_model_data": 42001,
       "styleoversubstance:clothing": {
         "slot": "back",
+        "mod_slots": 2,
         "wide_overlay": "example_project:textures/entity/overlays/reinforced_jacket.png"
       },
       "curios:attribute_modifiers": {
@@ -82,9 +86,17 @@ Save this recipe as `data/example_project/recipe/reinforced_jacket.json`. Its re
 }
 ```
 
+All Garment Table recipes are shaped and support a crafting grid of up to **5×5**. The `key` defines which ingredient each character represents, while the `pattern` determines where those ingredients must be placed. Each string represents one row, and spaces represent empty slots. All rows must have the same length. This example requires 15 Basic Fabric. Thread is supplied separately through the Garment Table's designated thread slot.
+
+`result.id` is the registered item that carries custom clothing. The entries under `result.components` give the crafted copy its name, wearable slot, mod slot capacity, overlay, and armor bonus.
+
 The `styleoversubstance:clothing` component requires a `slot`. Supported slots are `head`, `necklace`, `back`, `body`, `pants`, `feet`, `hands`, `bracelet`, `ring`, `belt`, `charm`, `bundle`, and `quiver`. Use `back` for a jacket or coat and `body` for a shirt or bodysuit. The player needs the corresponding Curios slot.
 
+The optional `mod_slots` field determines how many clothing modules can be installed on the garment. It accepts an integer between `0` and `4` and defaults to `4` when omitted. Setting it to `0` prevents module installation entirely. If the number of occupied module slots exceeds the garment's limit, the Garment Table will produce no output. This example allows up to **2 clothing modules**.
+
 The example adds **+2 armor** when the jacket is worn in the functional back slot. Match the modifier's `slot` to the garment's slot and use a unique namespaced `id` for each bonus that should stack. Omit `curios:attribute_modifiers` when the garment has no bonuses. The name, model number, and overlay fields are optional.
+
+To adapt this recipe for another garment, use its own crafting pattern, ingredients, and components. Keep `minecraft:custom_model_data` directly under `result.components`, alongside `styleoversubstance:clothing`, and match its value to the corresponding inventory model override.
 
 ## 3. Draw the worn overlay
 
@@ -123,48 +135,3 @@ Create `assets/styleoversubstance/models/item/custom_clothing.json` to map the r
 ```
 
 Give each custom icon a unique positive model number and list the overrides in ascending order. If multiple resource packs supply `custom_clothing.json`, merge their overrides into the highest-priority pack.
-
-## 6. Add a crafting recipe
-
-Save this file as `data/example_project/recipe/reinforced_jacket_shapeless.json` in the datapack. It lets players craft one Reinforced Jacket at a regular crafting table using four Basic Fabric and one Thread Spool in any arrangement. Its separate recipe ID lets you keep the Garment Table recipe from section 2.
-
-```json
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    { "item": "styleoversubstance:basic_fabric" },
-    { "item": "styleoversubstance:basic_fabric" },
-    { "item": "styleoversubstance:basic_fabric" },
-    { "item": "styleoversubstance:basic_fabric" },
-    { "item": "styleoversubstance:thread_spool" }
-  ],
-  "result": {
-    "id": "styleoversubstance:custom_clothing",
-    "count": 1,
-    "components": {
-      "minecraft:custom_name": "{\"text\":\"Reinforced Jacket\"}",
-      "minecraft:custom_model_data": 42001,
-      "styleoversubstance:clothing": {
-        "slot": "back",
-        "wide_overlay": "example_project:textures/entity/overlays/reinforced_jacket.png"
-      },
-      "curios:attribute_modifiers": {
-        "modifiers": [
-          {
-            "type": "minecraft:generic.armor",
-            "id": "example_project:reinforced_jacket_armor",
-            "amount": 2.0,
-            "operation": "add_value",
-            "slot": "back"
-          }
-        ]
-      }
-    }
-  }
-}
-```
-
-`result.id` is the registered item that carries custom clothing. The entries under `result.components` give the crafted copy its name, wearable slot, overlay, and armor bonus. Copy the full `components` object from section 2 so both recipes produce the same jacket, and update both copies if you change the garment.
-
-To adapt this recipe for another garment, use its own components. Keep `minecraft:custom_model_data` directly under `result.components`, alongside `styleoversubstance:clothing`, and match its value to the corresponding inventory model override.
-
